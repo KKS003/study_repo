@@ -1,17 +1,69 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="sage">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f5ef">
   <title>Study Room</title>
+  <script>
+    (() => {
+      const palettes = {
+        sage: ['#f2f5ef', '#202820', 'light'],
+        midnight: ['#0f1220', '#e6e8f5', 'dark'],
+        'warm-paper': ['#faf3e8', '#3a2e25', 'light'],
+        ocean: ['#eaf4f7', '#12313a', 'light'],
+        'forest-night': ['#101a14', '#dfeee3', 'dark'],
+      };
+
+      let theme = 'sage';
+      try {
+        const saved = localStorage.getItem('study-room.theme');
+        if (Object.hasOwn(palettes, saved)) theme = saved;
+      } catch {}
+
+      const [background, text, scheme] = palettes[theme];
+      const root = document.documentElement;
+      root.dataset.theme = theme;
+      root.style.backgroundColor = background;
+      root.style.color = text;
+      root.style.colorScheme = scheme;
+      document.querySelector('meta[name="theme-color"]').content = background;
+    })();
+  </script>
 </head>
 <body>
-  <header><a href="#">Study Room</a></header>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#">Study Room</a>
+      <label class="theme-picker" for="theme">
+        Theme
+        <select id="theme">
+          <option value="sage">Sage</option>
+          <option value="midnight">Midnight</option>
+          <option value="warm-paper">Warm Paper</option>
+          <option value="ocean">Ocean</option>
+          <option value="forest-night">Forest Night</option>
+        </select>
+      </label>
+    </div>
+  </header>
 
   <main>
+    <p id="connection-banner" role="status" hidden></p>
+    <p id="loading" class="muted" role="status">Connecting to Study Room…</p>
     <p id="notice" role="status" hidden></p>
+    <button id="retry" type="button" hidden>Retry connection</button>
 
-    <section id="home" class="panel" hidden>
+    <section id="name-screen" class="panel entry" hidden>
+      <h1>What should we call you?</h1>
+      <form id="name-form">
+        <label for="display-name">Display name</label>
+        <input id="display-name" required maxlength="50" autocomplete="nickname">
+        <button type="submit" class="primary">Continue</button>
+      </form>
+    </section>
+
+    <section id="home" class="panel entry" hidden>
       <h1>Study together</h1>
       <button id="create" type="button" class="primary">Create room</button>
 
@@ -20,32 +72,79 @@
         <div class="row">
           <input id="join-code" placeholder="ABC123" maxlength="6"
             pattern="[A-Za-z0-9]{6}" autocapitalize="characters" spellcheck="false" required>
-          <button>Join</button>
+          <button type="submit">Join</button>
         </div>
       </form>
     </section>
 
-    <section id="room" class="panel" hidden>
-      <h1>Room <span id="room-code"></span></h1>
-
-      <div class="timer">
-        <div id="phase"></div>
-        <div id="countdown" role="timer" aria-live="off">00:00</div>
-        <p id="timer-status" role="status"></p>
-
-        <div class="row controls">
-          <button type="button" class="primary" data-action="start">Start</button>
-          <button type="button" data-action="pause">Pause</button>
-          <button type="button" data-action="reset">Reset</button>
-          <button type="button" data-action="skip">Skip</button>
-        </div>
+    <section id="room" hidden>
+      <div class="room-header">
+        <h1>Room <span id="room-code"></span></h1>
+        <button id="copy-invite" type="button">Copy invite link</button>
+        <span id="copy-status" class="sr-only" role="status"></span>
       </div>
 
-      <form id="durations">
-        <label>Study minutes<input name="study" type="number" min="1" max="180" required></label>
-        <label>Break minutes<input name="rest" type="number" min="1" max="180" required></label>
-        <button>Save durations</button>
-      </form>
+      <div class="room-layout">
+        <section class="panel timer-panel" aria-label="Shared timer">
+          <div class="timer">
+            <div id="phase"></div>
+            <div id="countdown" role="timer" aria-live="off">00:00</div>
+            <p id="timer-status" role="status"></p>
+
+            <div class="row controls">
+              <button type="button" class="primary" data-action="start">Start</button>
+              <button type="button" data-action="pause">Pause</button>
+              <button type="button" data-action="reset">Reset</button>
+              <button type="button" data-action="skip">Skip</button>
+            </div>
+          </div>
+
+          <form id="durations">
+            <label>Study minutes<input name="study" type="number" min="1" max="180" required></label>
+            <label>Break minutes<input name="rest" type="number" min="1" max="180" required></label>
+            <button type="submit">Save durations</button>
+          </form>
+
+          <div class="sound-settings">
+            <label class="sound-toggle" for="sound-enabled">
+              <input id="sound-enabled" type="checkbox">
+              Sound alerts
+            </label>
+            <label class="volume-control" for="sound-volume">
+              Volume
+              <input id="sound-volume" type="range" min="0" max="100" step="1">
+            </label>
+          </div>
+          <p id="sound-hint" class="muted" hidden>Tap anywhere to enable sound</p>
+        </section>
+
+        <aside class="panel" aria-labelledby="members-heading">
+          <h2 id="members-heading">Members</h2>
+          <ul id="member-list"></ul>
+          <form id="topic-form">
+            <label for="topic">What are you studying?</label>
+            <input id="topic" maxlength="160" autocomplete="off" disabled>
+          </form>
+          <p id="topic-status" role="status"></p>
+        </aside>
+
+        <section id="chat" class="panel" aria-labelledby="chat-heading">
+          <h2 id="chat-heading">Chat</h2>
+          <div id="chat-scroll" role="log" aria-labelledby="chat-heading" tabindex="0">
+            <ol id="message-list"></ol>
+          </div>
+
+          <form id="chat-form">
+            <label for="message-body">Message</label>
+            <textarea id="message-body" rows="2" maxlength="500" required
+              aria-describedby="chat-help"></textarea>
+            <p id="chat-help">Enter to send · Shift+Enter for a new line</p>
+            <button type="submit" class="primary">Send</button>
+          </form>
+          <p id="chat-status" role="status" hidden></p>
+          <p class="retention"><small id="retention-note">Messages disappear after 1 hour.</small></p>
+        </section>
+      </div>
     </section>
   </main>
 
