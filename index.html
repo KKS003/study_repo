@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Room</title>
+</head>
+<body>
+  <header><a href="#">Study Room</a></header>
+
+  <main>
+    <p id="notice" role="status" hidden></p>
+
+    <section id="home" class="panel" hidden>
+      <h1>Study together</h1>
+      <button id="create" type="button" class="primary">Create room</button>
+
+      <form id="join-form">
+        <label for="join-code">Join with code</label>
+        <div class="row">
+          <input id="join-code" placeholder="ABC123" maxlength="6"
+            pattern="[A-Za-z0-9]{6}" autocapitalize="characters" spellcheck="false" required>
+          <button>Join</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="room" class="panel" hidden>
+      <h1>Room <span id="room-code"></span></h1>
+
+      <div class="timer">
+        <div id="phase"></div>
+        <div id="countdown" role="timer" aria-live="off">00:00</div>
+        <p id="timer-status" role="status"></p>
+
+        <div class="row controls">
+          <button type="button" class="primary" data-action="start">Start</button>
+          <button type="button" data-action="pause">Pause</button>
+          <button type="button" data-action="reset">Reset</button>
+          <button type="button" data-action="skip">Skip</button>
+        </div>
+      </div>
+
+      <form id="durations">
+        <label>Study minutes<input name="study" type="number" min="1" max="180" required></label>
+        <label>Break minutes<input name="rest" type="number" min="1" max="180" required></label>
+        <button>Save durations</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
