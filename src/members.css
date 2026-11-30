@@ -1,0 +1,53 @@
+.room-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(245px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+#member-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+#member-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.presence-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.member-topic {
+  margin: 4px 0 0 17px;
+  color: var(--muted);
+}
+
+.offline, .offline .member-topic { color: var(--muted); }
+
+.offline .presence-dot {
+  background: transparent;
+  border: 1px solid var(--muted);
+}
+
+#topic { margin-top: 6px; }
+
+#topic-status {
+  min-height: 1.25em;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 740px) {
+  .room-layout { grid-template-columns: minmax(0, 1fr); }
+}

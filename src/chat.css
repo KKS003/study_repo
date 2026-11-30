@@ -1,0 +1,74 @@
+#chat {
+  grid-column: 1 / -1;
+}
+
+#chat-scroll {
+  height: clamp(250px, 42vh, 390px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--subtle);
+}
+
+#message-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-message {
+  width: fit-content;
+  min-width: min(180px, 100%);
+  max-width: 90%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.chat-message-own {
+  justify-self: end;
+  background: var(--own-message);
+}
+
+.chat-message-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.chat-message time {
+  color: var(--muted);
+  font-size: .85rem;
+}
+
+.chat-message p {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+}
+
+#chat-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+#message-body { resize: vertical; }
+#chat-form button { justify-self: end; }
+
+#chat-help, #chat-status, .retention {
+  margin: 0;
+  font-size: .9rem;
+  overflow-wrap: anywhere;
+}
+
+#chat-help, .retention { color: var(--muted); }
+#chat-status { margin-top: 8px; color: var(--danger); }
+.retention { margin-top: 12px; }
